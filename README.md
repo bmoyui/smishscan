@@ -54,9 +54,9 @@ Without the wrapper you can still run tests inside Android Studio: right-click `
 
 ```
 app/src/main/java/smishscan/
-├── core/          PERSON A   Sym, Step, Rule, Dfa, Rules (R1–R6), DfaBuilder
-├── pipeline/      PERSON B   Extractor, Tokenizer, SmishClassifier, Verdict
-└── ui/            PERSON C   MainActivity, SmsReceiver, notification, screens
+├── core/          
+├── pipeline/      
+└── ui/            
 app/src/test/                 Unit tests (A: core/DfaTest, B: pipeline/PipelineTest)
 data/                         Sample SMS dataset (CSV: label,language,message)
 docs/                         Proposal PDF, diagrams, transition table
@@ -64,25 +64,9 @@ docs/                         Proposal PDF, diagrams, transition table
 
 `core/` and `pipeline/` are plain Kotlin with **no Android imports**, so their tests run on your laptop in seconds without an emulator. Keep it that way.
 
-## 4. Division of work
-
-| Person | Owns | Done when |
-|---|---|---|
-| **A: Automata core** | `core/` | `DfaBuilder.build(Rules.ALL)` makes a 15-state DFA and every test in `DfaTest` passes. Also add a function that prints the transition table for Figure 2 and the state table. |
-| **B: Pipeline** | `pipeline/` | `Extractor`, `Tokenizer`, `SmishClassifier` work and `PipelineTest` passes. Then write a benchmark that measures detection rate, false positives, and scan time vs. message length on `data/`. |
-| **C: Android app** | `ui/`, `AndroidManifest.xml` | Receiver gets an SMS, notification appears naming the rule, tapping opens a screen with the message, rule, and text/link source. Add a flagged-message list and a "paste a message to test" screen. |
-
 **Contract files** are `core/Contracts.kt` and `pipeline/Contracts.kt`. Changing them affects everyone: announce it in the group chat and merge it alone in its own pull request.
 
 Only your **own** folder should change in a normal PR. If you need a change in someone else's folder, ask them.
-
-### Suggested order
-
-1. **Day 1:** everyone reads the contract files. Nobody blocks anybody after that.
-2. **A** implements `DfaBuilder` until `DfaTest` is green.
-3. **B** writes `Tokenizer` and `Extractor` against hand-written symbol lists; the tests don't need A's DFA. Then fill in `SmishClassifier` once A merges.
-4. **C** builds the UI with a fake verdict (hard-code `Verdict(true, listOf(Match("R6", Source.LINK)))`) and swaps in the real classifier after A and B merge.
-5. **Integration:** run the app on a phone, send test SMS, then run B's benchmark.
 
 ## 5. Git workflow
 
